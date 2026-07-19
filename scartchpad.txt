@@ -1,0 +1,226 @@
+courses = [
+    {"id": 1, "title": "Python for Beginners"},
+    {"id": 2, "title": "React Fundamentals"}
+]
+
+
+COURSES TABLE:
+
+| id | title                | instructor | price |
+| -: | -------------------- | ---------- | ----: |
+|  1 | Python for Beginners | Sachin     |   999 |
+|  2 | React Fundamentals   | Aman       |  1499 |
+
+
+courses
+   |
+   | course_id
+   |
+enquiries
+
+# SQL QUERIES:
+
+    CREATE TABLE courses (
+        id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        title VARCHAR(150) NOT NULL,
+        instructor VARCHAR(100) NOT NULL,
+        price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
+        is_published BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE enquiries (
+        id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        name VARCHAR(100) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        course_id INTEGER REFERENCES courses(id) ON DELETE SET NULL,
+        message TEXT,
+        status VARCHAR(20) NOT NULL DEFAULT 'new',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    INSERT INTO courses (
+        title,
+        instructor,
+        price,
+        is_published
+    )
+    VALUES
+        ('Python for Beginners', 'Sachin Anand', 999.00, TRUE),
+        ('React Fundamentals', 'Aman Sharma', 1499.00, TRUE),
+        ('Introduction to PostgreSQL', 'Neha Verma', 1199.00, FALSE);
+
+    INSERT INTO courses (
+        title,
+        instructor,
+        price,
+        is_published
+    )
+    VALUES (
+        'FastAPI Backend Development',
+        'Rahul Singh',
+        1799.00,
+        FALSE
+    )
+    RETURNING *;
+
+    INSERT INTO enquiries (
+        name,
+        email,
+        course_id,
+        message
+    )
+    VALUES (
+        'Aarav Sharma',
+        'aarav@example.com',
+        1,
+        'I want to know when the next batch will start.'
+    )
+    RETURNING *;
+
+    INSERT INTO enquiries (
+        name,
+        email,
+        course_id,
+        message
+    )
+    VALUES (
+        'Priya Verma',
+        'priya@example.com',
+        2,
+        'Is this course suitable for complete beginners?'
+    )
+    RETURNING *;
+
+    SELECT * FROM courses;
+
+    SELECT id, title, price
+    FROM courses;
+
+    SELECT *
+    FROM courses
+    WHERE is_published = TRUE;
+
+    SELECT *
+    FROM courses
+    WHERE price < 1500;
+
+    SELECT *
+    FROM courses
+    WHERE id = 1;
+
+    SELECT id, title, price
+    FROM courses
+    ORDER BY price ASC;
+
+    SELECT id, title, price
+    FROM courses
+    ORDER BY price DESC;
+
+    SELECT *
+    FROM courses
+    ORDER BY created_at DESC
+    LIMIT 2;
+
+    SELECT
+        enquiries.id,
+        enquiries.name,
+        enquiries.email,
+        courses.title AS course_title,
+        enquiries.status,
+        enquiries.message
+    FROM enquiries
+    LEFT JOIN courses
+        ON enquiries.course_id = courses.id;
+
+    SELECT *
+    FROM courses
+    WHERE id = 3;
+
+    UPDATE courses
+    SET is_published = TRUE
+    WHERE id = 3
+    RETURNING *;
+
+    UPDATE courses
+    SET
+        price = 1299.00,
+        is_published = TRUE
+    WHERE id = 3
+    RETURNING *;
+
+    UPDATE enquiries
+    SET status = 'contacted'
+    WHERE id = 1
+    RETURNING *;
+
+    SELECT *
+    FROM enquiries
+    WHERE id = 2;
+
+    DELETE FROM enquiries
+    WHERE id = 2
+    RETURNING *;
+
+    SELECT *
+    FROM courses
+    WHERE id = 4;
+
+    DELETE FROM courses
+    WHERE id = 4
+    RETURNING *;
+
+
+
+# Why Developers Must Know SQL
+- debugging
+- verifying data
+- understanding ORMs
+- fixing real production problems
+- performance
+
+# Common Beginner Mistakes
+- Forgetting Quotes Around Text while writing PostgresQL queries
+    Text values must be inside single quotes.
+- Using Double Quotes for Values
+- Forgetting WHERE
+- Inserting an Invalid Foreign Key
+    INSERT INTO enquiries (
+        name,
+        email,
+        course_id
+    )
+    VALUES (
+        'Rohan',
+        'rohan@example.com',
+        500
+    );
+    This will fail if the value 500 is not a valid course_id.
+- Executing SQL Against the Wrong Database
+
+
+# Task For today:
+- create your own course_platform database
+- Create these two tables: 
+    courses
+    enquiries
+- Insert at least three courses and three enquiries
+- Then perform all four CRUD operations:
+    INSERT
+    SELECT
+    UPDATE
+    DELETE
+- Also write one query that shows:
+    Student name
+    Student email
+    Course title
+    Enquiry status
+- push your SQL file to GitHub using a structure like this:
+    day-23-postgresql/
+    ├── README.md
+    └── course-platform.sql
+- Inside the README, explain:
+    What tables you created
+    What each table stores
+    Which CRUD queries you performed
+    Why the WHERE condition is important
